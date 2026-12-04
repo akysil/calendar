@@ -5,11 +5,15 @@
 import Trashbin from '@/components/AppNavigation/CalendarList/Trashbin.vue'
 
 describe('components/AppNavigation/CalendarList/Trashbin', () => {
-	const writable = { canDelete: true, canRestore: true }
-	const readOnly = { canDelete: false, canRestore: false }
-	const unknownCalendar = { canDelete: undefined, canRestore: undefined }
-	const deleteOnly = { canDelete: true, canRestore: false }
-	const restoreOnly = { canDelete: false, canRestore: true }
+	const ownCalendar = { isSharedWithMe: false, readOnly: false }
+	const readOnlyShare = { isSharedWithMe: true, readOnly: true }
+
+	const writable = { vobject: { calendar: ownCalendar }, canDelete: true, canRestore: true }
+	const readOnly = { vobject: { calendar: readOnlyShare }, canDelete: false, canRestore: false }
+	const unknownCalendar = { vobject: { calendar: undefined }, canDelete: undefined, canRestore: undefined }
+	const collectionWithoutWrite = { calendar: {}, canDelete: false, canRestore: false }
+	const deleteOnly = { vobject: { calendar: ownCalendar }, canDelete: true, canRestore: false }
+	const restoreOnly = { vobject: { calendar: ownCalendar }, canDelete: false, canRestore: true }
 
 	/**
 	 * Compute the footer state for the given trash bin items.
@@ -28,9 +32,10 @@ describe('components/AppNavigation/CalendarList/Trashbin', () => {
 
 	it.each([
 		['only writable items', [writable, writable], { canEmpty: true, showReadOnlyHint: false }],
-		['only read-only items', [readOnly, readOnly], { canEmpty: false, showReadOnlyHint: true }],
-		['items of an unknown calendar', [unknownCalendar], { canEmpty: false, showReadOnlyHint: true }],
-		['writable and read-only items', [readOnly, writable], { canEmpty: true, showReadOnlyHint: true }],
+		['only items of a read-only share', [readOnly, readOnly], { canEmpty: false, showReadOnlyHint: true }],
+		['items of an unknown calendar', [unknownCalendar], { canEmpty: false, showReadOnlyHint: false }],
+		['a deleted calendar without write privileges', [collectionWithoutWrite], { canEmpty: false, showReadOnlyHint: false }],
+		['writable and read-only shared items', [readOnly, writable], { canEmpty: true, showReadOnlyHint: true }],
 		['items that can only be deleted', [deleteOnly], { canEmpty: true, showReadOnlyHint: false }],
 		['items that can only be restored', [restoreOnly], { canEmpty: false, showReadOnlyHint: false }],
 	])('footer for %s', (_, items, expected) => {

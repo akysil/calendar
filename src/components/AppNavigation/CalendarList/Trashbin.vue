@@ -222,7 +222,10 @@ export default {
 		},
 
 		hasReadOnlyItems() {
-			return this.items.some((item) => !item.canDelete && !item.canRestore)
+			return this.items.some((item) => item.vobject?.calendar?.isSharedWithMe
+				&& item.vobject.calendar.readOnly
+				&& !item.canDelete
+				&& !item.canRestore)
 		},
 
 		retentionDuration() {
