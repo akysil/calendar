@@ -629,7 +629,22 @@ export default {
 
 			const params = { ...this.$route.params }
 			const query = this.$route.query
-			if (this.isNew) {
+			if (this.isNew && this.$route.name !== 'NewPopoverView') {
+				// A duplicated event is new but still on the source event's route,
+				// which lacks the time range the new event route requires
+				delete params.object
+				delete params.recurrenceId
+				this.$router.push({
+					name: 'NewFullView',
+					params: {
+						...params,
+						allDay: this.eventComponent.isAllDay() ? '1' : '0',
+						dtstart: String(this.eventComponent.startDate.getInUTC().unixTime),
+						dtend: String(this.eventComponent.endDate.getInUTC().unixTime),
+					},
+					query,
+				})
+			} else if (this.isNew) {
 				this.$router.push({ name: 'NewFullView', params, query })
 			} else {
 				this.$router.push({
