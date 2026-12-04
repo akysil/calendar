@@ -634,17 +634,11 @@ export default {
 				// which lacks the time range the new event route requires
 				delete params.object
 				delete params.recurrenceId
-				this.$router.push({
-					name: 'NewFullView',
-					params: {
-						...params,
-						allDay: this.eventComponent.isAllDay() ? '1' : '0',
-						dtstart: String(this.eventComponent.startDate.getInUTC().unixTime),
-						dtend: String(this.eventComponent.endDate.getInUTC().unixTime),
-					},
-					query,
-				})
-			} else if (this.isNew) {
+				params.allDay = this.eventComponent.isAllDay() ? '1' : '0'
+				params.dtstart = String(this.eventComponent.startDate.getInUTC().unixTime)
+				params.dtend = String(this.eventComponent.endDate.getInUTC().unixTime)
+			}
+			if (this.isNew) {
 				this.$router.push({ name: 'NewFullView', params, query })
 			} else {
 				this.$router.push({
