@@ -428,12 +428,11 @@ export default {
 			}
 
 			if (modifiedMember) {
-				const group = modifiedMember.attendeeProperty.member
+				const groups = modifiedMember.attendeeProperty.member
 				this.calendarObjectInstanceStore.removeAttendee({
 					attendee: modifiedMember,
 				})
-				member = member.split(',')
-				member.push(group)
+				member = [member].concat(groups ?? [])
 			}
 
 			this.calendarObjectInstanceStore.addAttendee({
